@@ -1,8 +1,21 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, createEntityAdapter } from "@reduxjs/toolkit";
+
+export const fetchProductsData = createAsyncThunk(
+  "home/fetchProductsData",
+  async (_,apis) => {
+    const response = await fetch("https://dummyjson.com/products", { signal: apis.signal });
+    const data = await response.json();
+    console.log("data response====", data);
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+      console.log('apis comong neera====',apis)
+    return  apis.fulfillWithValue(data.products);
+  },
+);
 
 const productSlice = createSlice({
   name: "products",
   initialState: {
+    isLoading: false,
     products: [],
     cartItems: [],
     couponCode: "",
@@ -42,8 +55,24 @@ const productSlice = createSlice({
       state.couponCode = action.payload;
     },
   },
+  extraReducers: (builder) => {
+    builder.addCase(fetchProductsData.pending, (state, action) => {
+      state.isLoading = true;
+      state.products = [];
+    }); 
+    builder.addCase(fetchProductsData.fulfilled, (state, action) => {
+      state.products = action.payload;
+      state.isLoading = false;
+      console.log('action.payload extrareducer====',action.payload)
+    });
+    builder.addCase(fetchProductsData.rejected, (state, action) => {
+      console.log('rejected d state coming===',state)
+      console.log('action.meta.aborted====',action.meta.aborted);
+      state.isLoading = false;
+    });
+  }
 });
 
-export const {removeCartItem, clearCartItems, addProducts, addCartItems, adjustCartQuantity, addCouponCode } =
+export const {removeCartItem, clearCartItems, addProducts, addProducts2, updateProducts2, addCartItems, adjustCartQuantity, addCouponCode } =
   productSlice.actions;
 export default productSlice.reducer;
