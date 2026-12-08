@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy } from "react";
+
 import {
   createBrowserRouter,
   RouterProvider,
@@ -7,7 +8,7 @@ import {
 } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import Home from "./components/Home/Home";
-import ProductDetail from "./components/Product/ProductDetail";
+
 import { Header } from "./components/Common/Header";
 import Cart from "./components/Product/Cart";
 import { ProfileView } from "./components/Home";
@@ -18,7 +19,7 @@ import OrderBookedSummary from "./components/Product/OrderBookedSummary";
 import Auth from "./components/Auth/Auth";
 import { auth } from "./utils/firebase";
 import { signOut } from "firebase/auth";
-
+const ProductDetail = lazy(() => import("./components/Product/ProductDetail"));
 export default function Body() {
   const AppLayout = () => {
     const navigate = useNavigate();
